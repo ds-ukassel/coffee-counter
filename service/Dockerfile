@@ -1,19 +1,18 @@
-FROM node:lts-slim AS builder
+FROM node:lts-slim AS base
+RUN npm install -g corepack && corepack enable
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-ENV COREPACK_DEFAULT_TO_LATEST=0
-RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
-    corepack pnpm install
-COPY . .
-RUN corepack pnpm run build
 
-FROM node:lts-slim
-WORKDIR /app
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-ENV NODE_ENV=production \
-    COREPACK_DEFAULT_TO_LATEST=0
+FROM base AS builder
 RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
-    corepack pnpm install
+    pnpm install --frozen-lockfile
+COPY . .
+RUN pnpm run build
+
+FROM base
+ENV NODE_ENV=production
+RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
+    pnpm install --frozen-lockfile --prod
 COPY --from=builder /app/dist ./dist
 EXPOSE 3000
 CMD ["node", "dist/src/main.js"]
