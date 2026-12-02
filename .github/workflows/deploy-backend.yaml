@@ -8,10 +8,17 @@ on:
       - 'service/**'
       - '.github/workflows/deploy-backend.yaml'
 
+concurrency:
+  cancel-in-progress: true
+  group: deploy-backend
+
 jobs:
   backend:
     name: Backend
     runs-on: ubuntu-latest
+    environment:
+      name: Coffee-Counter Backend
+      url: https://coffee.uni-kassel.dev/api
     defaults:
       run:
         working-directory: backend

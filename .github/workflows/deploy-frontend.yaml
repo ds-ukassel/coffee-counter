@@ -8,10 +8,17 @@ on:
       - 'frontend/**'
       - '.github/workflows/deploy-frontend.yaml'
 
+concurrency:
+  cancel-in-progress: true
+  group: deploy-frontend
+
 jobs:
   frontend:
     name: Frontend
     runs-on: ubuntu-latest
+    environment:
+      name: Coffee-Counter Frontend
+      url: https://coffee.uni-kassel.dev
     defaults:
       run:
         working-directory: frontend
